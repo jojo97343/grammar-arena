@@ -202,8 +202,10 @@ button:focus-visible,input:focus-visible,a:focus-visible{outline:3px solid var(-
     <div class="segs" id="segs"></div>
     <span class="hearts" id="hearts"></span>
   </div>
+  <div class="live" id="live" hidden></div>
   <div class="timer" id="timer" hidden><i id="tbar"></i></div>
   <div class="file" id="file"></div>
+  <div class="qm" id="qm" hidden></div>
   <div id="fb" style="display:grid;gap:14px"></div>
 </main>
 
@@ -292,6 +294,30 @@ button:focus-visible,input:focus-visible,a:focus-visible{outline:3px solid var(-
   <div id="sCh" style="display:grid;gap:8px"><span class="k">Chrono par question</span><div class="seg" id="sChL"></div></div>
   <div class="stake"><div><b id="sSt">Mise : 0 XP</b><span>Le gagnant prend la mise de l'autre.</span></div><button class="pm" id="sMinus" aria-label="Baisser la mise">−</button><button class="pm p" id="sPlus" aria-label="Monter la mise">+</button></div>
   <button class="btn" id="sGo" style="margin-top:6px">Lancer le duel<span class="t" id="sSum"></span></button>
+</main>
+<style>
+#lobby{padding:22px 20px;display:flex;flex-direction:column;gap:14px}
+.room{background:var(--dk);color:var(--ondk);border-radius:16px;padding:18px;display:grid;justify-items:center;gap:6px;text-align:center}
+.room b{font-size:48px;letter-spacing:8px;line-height:1}
+.room span{font-size:13px;font-weight:700;opacity:.75}
+.cnt{position:fixed;inset:0;background:rgba(16,20,24,.85);display:flex;align-items:center;justify-content:center;z-index:40;color:#ffd84a;font-size:120px;font-weight:800}
+.live{background:#101418;color:#fff;border-radius:16px;padding:12px 14px;display:grid;gap:8px}
+.live .top{display:flex;justify-content:space-between;font-size:12px;font-weight:800;color:#c9d0d7}
+.live .sc{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);align-items:center;gap:10px}
+.live .sc b{font-size:34px;line-height:1}
+.live .sg{display:flex;gap:3px}.live .sg span{flex:1;height:6px;border-radius:2px;background:#3a4450}
+.live .sg .ok{background:#ffd84a}.live .sg.o .ok{background:#fff}.live .sg .ko{background:#ff5a5f}
+.qm{display:flex;flex-wrap:wrap;gap:6px}
+.qm button{background:var(--card);border-radius:999px;padding:0 12px;min-height:34px;font-size:13px;font-weight:800;color:var(--ink)}
+</style>
+<main id="lobby" hidden>
+  <div style="display:flex;align-items:center;gap:12px"><button class="back" id="lBack" aria-label="Quitter la salle"><svg width="18" height="18" viewBox="0 0 24 24" stroke="currentColor" stroke-width="3" fill="none" stroke-linecap="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button><div><span class="k">Duel en direct</span><h1 style="font-size:26px">Salle d'attente</h1></div></div>
+  <div class="room"><span>Code de la salle</span><b id="lCode">----</b><span id="lInfo"></span></div>
+  <div class="g2"><button class="sbtn" id="lCopy">Copier le code</button><button class="sbtn" id="lLink">Copier le lien</button></div>
+  <span class="k">Dans la salle</span>
+  <div id="lPlayers" style="display:grid;gap:8px"></div>
+  <p id="lStatus" style="margin:0;color:var(--mute);font-weight:700;font-size:14px"></p>
+  <button class="btn c" id="lGo" hidden>Lancer le duel</button>
 </main>
 
 <style>
@@ -656,7 +682,7 @@ function render(){
 function show(s){
   const tabs=['tour','dossiers','lexique','badges'];
   if(tabs.includes(s)){tab=s;render()}
-  tabs.forEach(t=>$(t).hidden=t!==s);['play','end','duel','dset'].forEach(x=>$(x).hidden=x!==s);
+  tabs.forEach(t=>$(t).hidden=t!==s);['play','end','duel','dset','lobby'].forEach(x=>$(x).hidden=x!==s);
   $('nav').hidden=!tabs.includes(s);
   document.querySelectorAll('#nav button').forEach(b=>b.classList.toggle('on',b.dataset.tab===s));
   $('app').style.paddingBottom=tabs.includes(s)?'84px':'0';
@@ -679,7 +705,9 @@ function start(mode,opt={}){
   else list=draw(Q.filter(q=>q.th===mode),10);
   clearInterval(tmr);clearInterval(gtmr);
   g={mode,opt,list,i:0,hearts,max:hearts,qt,combo:0,maxc:0,good:0,xp:0,wrong:[],res:[],lv0:lvOf(st.xp),t0:Date.now(),fast:mode==='duel'&&opt.m==='T',global:mode==='duel'&&opt.m==='T'?60:0};
-  show('play');ask();
+  $('live').hidden=!opt.live;$('qm').hidden=!opt.live;
+  if(opt.live)$('qm').innerHTML=['Bien joué','Trop facile','Je reviens','Aïe'].map(t=>`<button>${t}</button>`).join('');
+  show('play');ask();if(opt.live)renderLive();
   if(g.global){const end=Date.now()+g.global*1000,G=g;gtmr=setInterval(()=>{const left=(end-Date.now())/1000;$('tbar').style.width=Math.max(0,left/G.global*100)+'%';$('tbar').style.background=left<10?'var(--ko)':'var(--ink)';if(left<10&&Math.ceil(left)!==G.lt){G.lt=Math.ceil(left);SFX.tick()}if(left<=0){clearInterval(gtmr);if(g===G&&!G.over){G.over=true;finish()}}},100)}
 }
 const TITLE={mix:'Mélange',daily:'Dossier du jour',duel:'Duel',rev:'Révisions',exam:'Examen blanc'};
@@ -692,7 +720,7 @@ function hud(){
 const KN={c:'Choisis la bonne réponse.',o:'Touche les mots pour construire la phrase.',x:'Touche le mot qui est faux.',f:'Écris la réponse.'};
 const rightOf=q=>q.k==='c'?q.o[0]:q.k==='o'?q.w:q.k==='x'?q.s.split(' ')[q.a]+' → '+q.fix:q.a.join(' / ');
 function ask(){
-  hud();g.done=false;$('fb').innerHTML='';
+  hud();g.done=false;$('fb').innerHTML='';if(g.opt&&g.opt.live)renderLive();
   const q=g.list[g.i],t=TH.find(t=>t.id===q.th).n,c=$('file');
   let h=`<div class="fh"><span>DOSSIER ${g.i+1} / ${g.list.length}</span><span>${t}</span></div>`;
   if(q.k==='c')h+=`<p class="q">${q.q.replace('___','<span class="h">_____</span>')}</p><p class="hint">${KN.c}</p><div class="opts">`+shuf(q.o.map((o,i)=>({o,i}))).map(x=>`<button class="opt" data-i="${x.i}"><span class="bx"></span><span>${x.o}</span></button>`).join('')+'</div>';
@@ -741,6 +769,7 @@ function done(ok,timeout){
   if(st.xp>=1000)badge('xp1000');
   save();hud();
   const st2=document.createElement('div');st2.className='stamp'+(ok?'':' ko');st2.textContent=ok?'VALIDÉ':timeout?'HORS DÉLAI':'À REVOIR';$('file').appendChild(st2);
+  if(g.opt&&g.opt.live){send('ans',{i:g.i,ok,s:g.good});renderLive()}
   if(g.fast){const G=g;setTimeout(()=>{if(g!==G||G.over)return;if(G.i>=G.list.length-1){G.over=true;finish();return}G.i++;ask()},ok?450:1100);return}
   const last=g.hearts<=0||g.i>=g.list.length-1,lv=lvOf(st.xp),nx=lv<RANKS.length-1?RANKS[lv+1]+' dans '+(100-st.xp%100)+' XP':'Associé';
   $('fb').innerHTML=`<div class="post${ok?'':' ko'}"><span class="cv">${ok?YES[Math.floor(Math.random()*YES.length)]:'À retenir'}</span>${ok?'':'<p>Réponse : <b class="ans"></b></p>'}<p class="ex"></p></div>
@@ -814,6 +843,7 @@ const DM={
  T:{n:'Contre la montre',d:'60 secondes, le plus de bonnes réponses gagne.',set:[],ic:'<circle cx="12" cy="13" r="8"/><path d="M12 9v4l3 2M9 2h6"/>'},
  S:{n:'Mort subite',d:'Une seule erreur et c\'est fini. Tiens le plus longtemps.',set:[],ic:'<path d="M12 21S3 15 3 8.5A4.5 4.5 0 0 1 12 6a4.5 4.5 0 0 1 9 2.5C21 15 12 21 12 21z"/>'},
  P:{n:'Spécialiste',d:'Tu choisis le thème : connecteurs, audit, passif…',set:['th','co','ch'],ic:'<circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1.5"/>'},
+ L:{n:'En direct',d:'Vous jouez en même temps et voyez le score bouger.',set:['co','ch'],ic:'<path d="M5 12a7 7 0 0 1 14 0M8.5 12a3.5 3.5 0 0 1 7 0"/><path d="M12 14v7"/>'},
  X:{n:'Traducteur',d:'Le mot en français, tu l\'écris en anglais.',set:['co','ch'],ic:'<path d="M4 5h8M8 3v2M5 9c1 3 4 5 7 6M11 5c-1 4-3 7-6 9"/><path d="M13 21l4-10 4 10M14.5 17h5"/>'}
 };
 const COUNTS=[5,10,20],CHRONOS=[0,20,10],STAKES=[0,10,20,30,50];
@@ -850,11 +880,11 @@ function settle(rec){
 }
 let ds;
 function duel(){
+  leaveLive();
   st.rivals=st.rivals||{};st.duels=st.duels||{};
   $('dName').value=st.name;$('dErr').hidden=true;
   const tot=Object.values(st.rivals).reduce((a,r)=>[a[0]+r.w,a[1]+r.l],[0,0]);$('dRec').textContent=tot[0]+' – '+tot[1];
-  $('modes').innerHTML=Object.entries(DM).map(([k,d])=>`<button class="mode" data-m="${k}"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true">${d.ic}</svg><b>${d.n}</b><span>${d.d}</span></button>`).join('')+
-    `<button class="mode live" disabled><span class="tg">Bientôt</span><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="var(--ac)" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M5 12a7 7 0 0 1 14 0M8.5 12a3.5 3.5 0 0 1 7 0"/><path d="M12 14v7"/></svg><b>En direct</b><span>Jouer en même temps. Demande un serveur.</span></button>`;
+  $('modes').innerHTML=['C','T','S','P','X','L'].map(k=>[k,DM[k]]).map(([k,d])=>`<button class="mode${k==='L'?' live':''}" data-m="${k}"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true">${d.ic}</svg><b>${d.n}</b><span>${d.d}</span></button>`).join('');
   const rv=Object.entries(st.rivals).sort((a,b)=>(b[1].day||'').localeCompare(a[1].day||''));
   $('rivals').innerHTML=rv.length?rv.map(([n,r],i)=>`<div class="riv"><span class="av">${n[0]}</span><div class="nm2"><b></b><span>${r.w} – ${r.l}${r.d?' – '+r.d+' nul'+(r.d>1?'s':''):''} · dernier : ${DM[r.m]?DM[r.m].n:''}</span></div><button class="rb" data-r="${i}">Revanche</button></div>`).join(''):'<p class="k" style="margin:0;font-weight:700">Pas encore de rival. Lance un duel et envoie ton code.</p>';
   $('rivals').querySelectorAll('.riv b').forEach((b,i)=>b.textContent=rv[i][0].charAt(0)+rv[i][0].slice(1).toLowerCase());
@@ -889,11 +919,14 @@ $('sGo').onclick=()=>{
   if(ds.m==='P'&&!ds.th.size){toast('Choisis au moins un thème');return}
   let mask=0n;if(ds.m==='P')TH.forEach((t,i)=>{if(ds.th.has(t.id))mask|=1n<<BigInt(i)});
   const p={mask,ci:DM[ds.m].set.includes('co')?ds.ci:1,hi:DM[ds.m].set.includes('ch')?ds.hi:0};
+  if(ds.m==='L'){createRoom(p,STAKES[ds.si]);return}
   start('duel',{m:ds.m,seed:Math.floor(Math.random()*36**6),p,pc:encP(p),stake:STAKES[ds.si]});
 };
 $('modes').onclick=e=>{const b=e.target.closest('[data-m]');if(b&&!b.disabled&&needName())openSet(b.dataset.m)};
 function accept(code){
   $('dErr').hidden=true;
+  const rc=code.trim().replace(/^.*#live-/,'').toUpperCase();
+  if(/^[A-Z0-9]{4}$/.test(rc)){if(needName())openRoom(rc,false);return}
   const c=parseCode(code);if(!c){$('dErr').hidden=false;return}
   if(!needName())return;
   if(c.name===st.name){toast('C\'est ton propre code','Envoie-le à quelqu\'un d\'autre');return}
@@ -907,7 +940,8 @@ function finishDuel(){
   const o=g.opt,n=g.res.filter(Boolean).length;
   let mask=0n;g.res.forEach((r,i)=>{if(r==='ok')mask|=1n<<BigInt(i)});
   const t=o.m==='T'?60:Math.round((Date.now()-g.t0)/1000);
-  const rec={m:o.m,seed:o.seed,pc:o.pc,stake:o.stake,me:{s:g.good,t,n,mask:mask.toString(36)},rival:o.rival||null,day:day()};
+  const rec={m:o.m,seed:o.seed,pc:o.pc,stake:o.stake,me:{s:g.good,t,n,mask:mask.toString(36)},rival:o.rival||null,day:day(),live:!!o.live};
+  if(o.live){send('end',rec.me);if(g.opp&&g.opp.end){const e=g.opp.end;rec.rival={name:g.opp.name,s:e.s,t:e.t,n:e.n,mask:e.mask}}}
   st.duels[dkey(o.m,o.seed)]=rec;
   const ks=Object.keys(st.duels);if(ks.length>40)ks.slice(0,ks.length-40).forEach(k=>delete st.duels[k]);
   badge('first');badge('duel');
@@ -918,9 +952,9 @@ function finishDuel(){
 const qText=q=>(q.q||q.fr||q.s.replace(/ ([.,])/g,'$1')).replace('___','…');
 function duelResult(rec,played){
   const d=DM[rec.m],rv=rec.rival,res=rec.res;
-  const title=!rv?'Duel envoyé':res>0?'Duel gagné':res<0?'Duel perdu':'Égalité';
+  const title=!rv?(rec.live?'En attente…':'Duel envoyé'):res>0?'Duel gagné':res<0?'Duel perdu':'Égalité';
   const rn=rv?rv.name.charAt(0)+rv.name.slice(1).toLowerCase():'';
-  const sub=!rv?'Envoie ton code. Le résultat s\'affiche quand l\'autre a joué et te renvoie le sien.':rec.stake?(res>0?'Tu remportes la mise de '+rn+' : +'+rec.stake+' XP.':res<0?rn+' remporte ta mise : -'+rec.stake+' XP.':'Égalité parfaite, personne ne perd sa mise.'):(res===0?'Même score et même temps.':rec.me.s===rv.s?'Même score, départagés au temps.':'');
+  const sub=!rv&&rec.live?'Ton rival n\'a pas encore terminé. Le résultat s\'affiche dès qu\'il a fini.':!rv?'Envoie ton code. Le résultat s\'affiche quand l\'autre a joué et te renvoie le sien.':rec.stake?(res>0?'Tu remportes la mise de '+rn+' : +'+rec.stake+' XP.':res<0?rn+' remporte ta mise : -'+rec.stake+' XP.':'Égalité parfaite, personne ne perd sa mise.'):(res===0?'Même score et même temps.':rec.me.s===rv.s?'Même score, départagés au temps.':'');
   const tm=s=>s>=60?Math.floor(s/60)+' min '+pad(s%60):s+' s';
   let rows='',both=[],same=0;
   if(rv){
@@ -942,22 +976,95 @@ function duelResult(rec,played){
     ${played?`<div class="g3"><div><b>+${g.xp}</b><span>XP gagnés</span></div><div><b>${g.maxc}</b><span>meilleure série</span></div><div><b>${rec.me.n}</b><span>questions jouées</span></div></div>`:''}
     ${rv?`<div class="ch"><span>Correction comparée</span><span>Toi · ${rn.replace(/[<>&"]/g,'')}</span></div>${rows?`<div class="cmp">${rows}</div>`:''}<span class="k" style="font-weight:700">${same} question${same>1?'s':''} réussie${same>1?'s':''} par vous deux${rows?'':', aucune erreur de part et d\'autre'}</span>`:''}
     ${both.length?'<div style="display:grid;gap:10px">'+both.slice(0,3).map(()=>'<div class="rv"><b></b><span></span></div>').join('')+'</div>':''}
-    <span class="k">Ton code de duel</span><div class="code" id="dc"></div>
-    <div class="g2"><button class="btn c" id="cp">Copier le message</button><button class="sbtn" id="cl">Copier le lien</button></div>
+    ${rec.live?'':`<span class="k">Ton code de duel</span><div class="code" id="dc"></div>
+    <div class="g2"><button class="btn c" id="cp">Copier le message</button><button class="sbtn" id="cl">Copier le lien</button></div>`}
     ${rv?'<button class="btn c" id="rvg">Revanche</button>':''}
     <button class="sbtn" id="dret">Retour au duel</button></div>`;
   const E=$('end');E.querySelector('.sub').textContent=sub;const rnEl=E.querySelector('.rn');if(rv)rnEl.textContent=rn;
   if(rv){const L=duelList(rec.m,rec.seed,decP(rec.pc));E.querySelectorAll('[data-q]').forEach(el=>el.textContent=qText(L[+el.dataset.q]))}
   E.querySelectorAll('.rv').forEach((el,i)=>{const q=both[i];el.querySelector('b').textContent='Raté par vous deux : '+rightOf(q);el.querySelector('span').textContent=' '+q.e});
-  $('dc').textContent=code;
+  if(!rec.live){$('dc').textContent=code;
   const cp=t=>navigator.clipboard.writeText(t).then(()=>toast('Copié','Colle-le dans ta conversation')).catch(()=>toast('Copie impossible','Sélectionne le code à la main'));
   $('cp').onclick=()=>cp((rv?'Résultat de notre duel Grammar Arena ('+d.n+'). Colle mon code dans Duel : ':'Je te défie sur Grammar Arena (anglais des affaires), mode '+d.n+(rec.stake?', mise '+rec.stake+' XP':'')+'. Colle ce code dans Duel : ')+code);
-  $('cl').onclick=()=>cp(link);
-  if(rv)$('rvg').onclick=()=>openSet(rec.m,decP(rec.pc));
+  $('cl').onclick=()=>cp(link);}
+  if(rv)$('rvg').onclick=()=>{if(rec.live&&lv){const A='ABCDEFGHJKLMNPQRSTUVWXYZ23456789';let room='';for(let i=0;i<4;i++)room+=A[Math.floor(Math.random()*A.length)];const p=decP(rec.pc);const cfg={seed:Math.floor(Math.random()*36**6),pc:encP(p),stake:rec.stake,host:st.name};send('rematch',{room,name:st.name});openRoom(room,true,cfg).then(r=>{if(r!==false)renderLobby()})}else openSet(rec.m,decP(rec.pc))};
   $('dret').onclick=duel;
   if(played&&rv&&res>0)confetti();
   show('end');
 }
+// --- duel en direct (Supabase Realtime) ---
+const SB_URL='https://qridhnhidcrfffzejzgt.supabase.co',SB_KEY='sb_publishable_iELf6p0T6VpTWFNP6Hc9_g_TAzUmz9E';
+let sbc=null,lv=null;
+function loadSB(){return new Promise((ok,ko)=>{if(window.supabase)return ok();const sc=document.createElement('script');sc.src='https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js';sc.onload=()=>ok();sc.onerror=()=>ko();document.head.appendChild(sc)})}
+async function client(){if(sbc)return sbc;await loadSB();sbc=window.supabase.createClient(SB_URL,SB_KEY,{auth:{persistSession:false}});return sbc}
+const nice=n=>n.charAt(0)+n.slice(1).toLowerCase();
+function leaveLive(){if(lv&&lv.ch){try{lv.ch.unsubscribe()}catch(e){}}lv=null}
+const send=(ev,pl)=>{if(lv&&lv.ch)lv.ch.send({type:'broadcast',event:ev,payload:pl})};
+async function openRoom(room,host,cfg){
+  leaveLive();
+  lv={room,host,cfg:cfg||null,players:[],me:st.name,uid:Math.random().toString(36).slice(2,8)};
+  $('lCode').textContent=room;$('lInfo').textContent=host?'Donne ce code ou envoie le lien':'Tu as rejoint la salle';
+  $('lStatus').textContent='Connexion…';$('lPlayers').innerHTML='';$('lGo').hidden=true;show('lobby');
+  let c;try{c=await client()}catch(e){$('lStatus').textContent='Impossible de charger le mode en direct ici. Ouvre le jeu depuis ton site GitHub.';return false}
+  const L=lv;
+  const ch=c.channel('ga-live-'+room,{config:{broadcast:{self:false},presence:{key:st.name+'-'+L.uid}}});L.ch=ch;
+  ch.on('presence',{event:'sync'},()=>{if(lv!==L)return;const ps=Object.values(ch.presenceState()).map(a=>a[0]);L.players=ps;
+      if(!L.started)renderLobby();
+      if(L.started&&g&&g.opp&&!ps.some(p=>p.name===g.opp.name)&&!g.opp.end)toast(nice(g.opp.name)+' a quitté la salle');
+      if(L.host&&ps.length>1&&L.cfg)send('cfg',L.cfg)})
+    .on('broadcast',{event:'cfg'},({payload})=>{if(lv!==L||L.host)return;L.cfg=payload;renderLobby()})
+    .on('broadcast',{event:'go'},()=>{if(lv===L)countdown()})
+    .on('broadcast',{event:'ans'},({payload})=>{if(lv!==L||!g||!g.opp)return;g.opp.res[payload.i]=payload.ok?'ok':'ko';g.opp.s=payload.s;g.opp.i=payload.i;renderLive()})
+    .on('broadcast',{event:'end'},({payload})=>{if(lv!==L)return;oppEnd(payload)})
+    .on('broadcast',{event:'msg'},({payload})=>{if(lv===L)toast(nice(payload.name)+' : '+payload.t)})
+    .on('broadcast',{event:'rematch'},({payload})=>{if(lv!==L)return;toast('Revanche !',nice(payload.name)+' t\'attend dans une nouvelle salle');openRoom(payload.room,false)})
+    .subscribe(async status=>{if(lv!==L)return;
+      if(status==='SUBSCRIBED'){await ch.track({name:st.name,host:L.host});}
+      else if(status==='CHANNEL_ERROR'||status==='TIMED_OUT'){$('lStatus').textContent='Connexion impossible. Vérifie ta connexion internet et réessaie.'}});
+}
+function renderLobby(){
+  const L=lv;if(!L)return;const ps=L.players;
+  $('lPlayers').innerHTML=ps.map(()=>'<div class="riv"><span class="av"></span><div class="nm2"><b></b><span></span></div></div>').join('');
+  $('lPlayers').querySelectorAll('.riv').forEach((el,i)=>{const p=ps[i];el.querySelector('.av').textContent=p.name[0];el.querySelector('b').textContent=nice(p.name)+(p.name===st.name?' (toi)':'');el.querySelector('.nm2 span').textContent=p.host?'Crée la salle':'Invité'});
+  const full=ps.length>2,two=ps.length===2;
+  if(full&&!L.host&&ps.filter(p=>!p.host).length>1&&ps.findIndex(p=>p.name===st.name)>1){$('lStatus').textContent='Cette salle est déjà pleine.';return}
+  const c=L.cfg;const desc=c?COUNTS[decP(c.pc).ci]+' questions'+(CHRONOS[decP(c.pc).hi]?', '+CHRONOS[decP(c.pc).hi]+' s par question':'')+(c.stake?', mise '+c.stake+' XP':''):'';
+  if(L.host){$('lGo').hidden=false;$('lGo').disabled=!two;$('lStatus').textContent=two?'Ton rival est là. '+desc+'.':'En attente de ton rival… '+desc+'.'}
+  else $('lStatus').textContent=c?(two?'Prêt. '+desc+'. Le créateur lance le duel.':'En attente…'):'Connexion à la salle…';
+}
+function countdown(){
+  const L=lv;if(!L||!L.cfg||L.started)return;L.started=true;
+  const o=document.createElement('div');o.className='cnt';document.body.appendChild(o);let n=3;o.textContent=n;tone(600,.1,'square',0,.08);
+  const t=setInterval(()=>{n--;if(n>0){o.textContent=n;tone(600,.1,'square',0,.08)}else{clearInterval(t);o.remove();tone(900,.2,'square',0,.1);
+    const c=L.cfg,opp=L.players.find(p=>p.name!==st.name);
+    start('duel',{m:'L',seed:c.seed,p:decP(c.pc),pc:c.pc,stake:c.stake,live:true,room:L.room});
+    g.opp={name:opp?opp.name:'RIVAL',res:[],s:0,i:-1,end:null};renderLive()}},1000);
+}
+function renderLive(){
+  if(!g||!g.opp)return;const N=g.list.length,o=g.opp;
+  const seg=(r,cl)=>`<div class="sg ${cl}">`+Array.from({length:N},(_,i)=>`<span class="${r[i]||''}"></span>`).join('')+'</div>';
+  const st2=o.end?nice(o.name)+' a terminé':o.i>=g.i?nice(o.name)+' a déjà répondu':nice(o.name)+' répond…';
+  $('live').innerHTML=`<div class="top"><span>EN DIRECT · Question ${Math.min(g.i+1,N)} / ${N}</span><span class="os"></span></div>
+    <div class="sc"><div style="display:grid"><span style="font-size:13px;font-weight:800">Toi</span><b style="color:#ffd84a">${g.good}</b></div><span style="font-size:13px;font-weight:800;color:#8d97a3">contre</span><div style="display:grid;justify-items:end"><span style="font-size:13px;font-weight:800" class="on"></span><b>${o.s}</b></div></div>${seg(g.res,'')}${seg(o.res,'o')}`;
+  $('live').querySelector('.os').textContent=st2;$('live').querySelector('.on').textContent=nice(o.name);
+}
+function oppEnd(pl){
+  if(!g||!g.opp)return;g.opp.end=pl;g.opp.s=pl.s;renderLive();
+  const k=dkey('L',lv?lv.cfg.seed:0),rec=st.duels[k];
+  if(rec&&rec.me&&!rec.rival){rec.rival={name:g.opp.name,s:pl.s,t:pl.t,n:pl.n,mask:pl.mask};settle(rec);save();if(!$('end').hidden)duelResult(rec,true)}
+}
+async function createRoom(p,stake){
+  const A='ABCDEFGHJKLMNPQRSTUVWXYZ23456789';let room='';for(let i=0;i<4;i++)room+=A[Math.floor(Math.random()*A.length)];
+  const cfg={seed:Math.floor(Math.random()*36**6),pc:encP(p),stake,host:st.name};
+  if(await openRoom(room,true,cfg)!==false)renderLobby();
+}
+$('lGo').onclick=()=>{if(!lv||lv.players.length<2)return;send('cfg',lv.cfg);send('go',{});countdown()};
+$('lBack').onclick=()=>{leaveLive();duel()};
+$('lCopy').onclick=()=>navigator.clipboard.writeText('Rejoins-moi en duel en direct sur Grammar Arena, code de la salle : '+lv.room).then(()=>toast('Code copié')).catch(()=>toast('Copie impossible'));
+$('lLink').onclick=()=>navigator.clipboard.writeText(location.href.split('#')[0]+'#live-'+lv.room).then(()=>toast('Lien copié')).catch(()=>toast('Copie impossible'));
+$('qm').onclick=e=>{const b=e.target.closest('button');if(b){send('msg',{name:st.name,t:b.textContent});toast('Envoyé : '+b.textContent)}};
+if(location.hash.startsWith('#live-')){setTimeout(()=>{duel();const r=location.hash.slice(6).toUpperCase();$('dCode').value=r;toast('Salle '+r,'Écris ton prénom puis touche Relever')},300)}
+
 if(location.hash.startsWith('#duel-')){setTimeout(()=>{duel();$('dCode').value=location.hash.slice(6);toast('Défi reçu','Écris ton prénom puis touche Relever')},300)}
 
 // --- événements ---
@@ -970,7 +1077,7 @@ $('goRev').onclick=()=>start('rev');
 $('goMix').onclick=()=>start('mix');
 $('goExam').onclick=()=>start('exam');
 $('goDuel').onclick=duel;
-$('quit').onclick=()=>{clearInterval(tmr);clearInterval(gtmr);if(g)g.over=true;g&&g.mode==='duel'?duel():home()};
+$('quit').onclick=()=>{clearInterval(tmr);clearInterval(gtmr);if(g&&g.opt&&g.opt.live&&!g.over){g.over=true;finishDuel();return}if(g)g.over=true;g&&g.mode==='duel'?duel():home()};
 $('snd').onclick=()=>{st.sound=!st.sound;save();render();if(st.sound)SFX.ok()};
 $('exD').onchange=e=>{if(e.target.value){st.exam=e.target.value;save();render()}};
 show('tour');
