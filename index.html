@@ -236,18 +236,62 @@ button:focus-visible,input:focus-visible,a:focus-visible{outline:3px solid var(-
 <main id="end" hidden></main>
 
 <style>
-#duel{padding:24px 20px;display:flex;flex-direction:column;gap:14px}
-#duel h1{font-size:30px}
-#duel p{margin:0;color:var(--mute)}
-.dbox{background:var(--soft);border-radius:14px;padding:14px;display:grid;gap:10px}
+#duel,#dset{padding:22px 20px;display:flex;flex-direction:column;gap:12px}
+.dh{display:flex;justify-content:space-between;align-items:flex-end;gap:10px}
+.dh h1{font-size:32px}
+.rec{background:var(--dk);color:var(--ondk);border-radius:12px;padding:8px 12px;display:grid;justify-items:end}
+.rec b{font-size:20px;line-height:1}.rec span{font-size:12px;font-weight:700;opacity:.75}
+.modes{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.mode{background:var(--card);border:2px solid var(--line);border-radius:14px;padding:12px;text-align:left;display:flex;flex-direction:column;gap:6px;color:var(--ink);position:relative}
+.mode:hover:not(:disabled){border-color:var(--ink)}
+.mode b{font-size:15px}.mode span{font-size:12px;font-weight:700;color:var(--mute);line-height:1.35}
+.mode.live{background:var(--dk);border-color:var(--dk);color:var(--ondk)}.mode.live span{color:#9aa4af}
+.mode .tg{position:absolute;top:10px;right:10px;background:var(--ac);color:#101418;font-size:11px;font-weight:800;border-radius:6px;padding:1px 6px}
+.riv{display:flex;align-items:center;gap:10px;background:var(--soft);border-radius:12px;padding:8px 10px}
+.av{width:34px;height:34px;border-radius:50%;background:var(--done);display:flex;align-items:center;justify-content:center;font-weight:800;font-size:14px;flex:none;color:#101418}
+.av.plus{background:var(--card);border:2px dashed #c9d0d7}
+.riv .nm2{flex:1;display:grid}.riv .nm2 b{font-size:14px}.riv .nm2 span{font-size:12px;font-weight:700;color:var(--mute)}
+.rb{background:var(--dk);color:var(--ondk);border-radius:10px;padding:0 12px;min-height:40px;font-weight:800;font-size:13px}
+.inp.sm{font-size:16px;padding:8px 10px}
+.back{background:var(--soft);border-radius:12px;width:44px;height:44px;display:flex;align-items:center;justify-content:center;flex:none;color:var(--ink)}
+.tchips{display:flex;flex-wrap:wrap;gap:8px}
+.tc{background:var(--soft);color:var(--ink);border-radius:999px;padding:0 14px;min-height:38px;font-weight:700;font-size:14px}
+.tc.on{background:var(--dk);color:var(--ondk);font-weight:800}
+.tc.weak{background:var(--card);border:2px dashed #c9d0d7}
+.seg{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));background:var(--soft);border-radius:12px;padding:4px;gap:4px}
+.seg button{background:transparent;border-radius:9px;min-height:40px;font-weight:700;font-size:15px;color:var(--mute)}
+.seg button.on{background:var(--card);color:var(--ink);font-weight:800;box-shadow:0 1px 3px rgba(16,20,24,.15)}
+.stake{background:var(--acs);border-radius:14px;padding:12px 14px;display:flex;align-items:center;gap:12px}
+.stake div{flex:1;display:grid}.stake b{font-size:15px}.stake span{font-size:13px;font-weight:700;color:var(--mute)}
+.pm{width:42px;height:42px;border-radius:10px;font-weight:800;font-size:18px;background:var(--card);border:2px solid var(--ink);color:var(--ink)}
+.pm.p{background:var(--dk);color:var(--ondk);border-color:var(--dk)}
+.cmp{border:1px solid var(--line);border-radius:12px;overflow:hidden}
+.cr{display:grid;grid-template-columns:26px minmax(0,1fr) 22px 22px;gap:8px;align-items:center;padding:8px 12px;border-bottom:1px solid var(--line);font-size:14px;font-weight:700}
+.cr:last-child{border-bottom:0}
+.cr .t{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.cr .y{color:var(--ok);font-weight:800;text-align:center}.cr .n{color:var(--ko);font-weight:800;text-align:center}.cr .z{color:var(--mute);text-align:center}
+.cr.bw{background:var(--acs)}.cr.one{background:var(--kos)}
+.ch{display:flex;justify-content:space-between;font-size:12px;font-weight:800;color:var(--mute)}
 </style>
 <main id="duel" hidden>
-  <h1>Duel</h1>
-  <p>Vous jouez exactement les 10 mêmes questions. Envoie ton code, l'autre le colle ici et voit qui a gagné.</p>
-  <label class="dbox"><span class="k">Ton prénom</span><input class="inp" id="dName" maxlength="12" placeholder="Ton prénom"></label>
-  <div class="dbox"><b>Lancer un défi</b><button class="btn c" id="dNew">Créer un duel</button></div>
-  <div class="dbox"><b>Relever un défi</b><input class="inp" id="dCode" placeholder="Colle le code reçu" aria-label="Code du duel"><p id="dErr" style="color:var(--ko)" hidden>Ce code ne marche pas. Il doit ressembler à NOM-ABC12-7.</p><button class="btn c" id="dGo">Relever le défi</button></div>
+  <div class="dh"><div><span class="k">1 contre 1</span><h1>Duel</h1></div><div class="rec"><b id="dRec">0 – 0</b><span>victoires – défaites</span></div></div>
+  <label style="display:grid;gap:6px"><span class="k">Ton prénom (sans accent)</span><input class="inp sm" id="dName" maxlength="12" placeholder="Ton prénom" autocomplete="given-name"></label>
+  <span class="k">Choisis un mode</span>
+  <div class="modes" id="modes"></div>
+  <span class="k">Tes rivaux</span>
+  <div id="rivals" style="display:grid;gap:8px"></div>
+  <div class="riv"><span class="av plus">+</span><div class="nm2" style="gap:6px"><b>Relever un défi</b><input class="inp sm" id="dCode" placeholder="Colle le code reçu" aria-label="Code du duel"></div><button class="rb" id="dGo">Relever</button></div>
+  <p id="dErr" style="margin:0;color:var(--ko);font-weight:700;font-size:14px" hidden>Ce code ne marche pas. Copie-le en entier, il ressemble à LEA-C-K7Q2X-...</p>
   <button class="sbtn" id="dBack">Retour à la tour</button>
+</main>
+<main id="dset" hidden>
+  <div style="display:flex;align-items:center;gap:12px"><button class="back" id="sBack" aria-label="Retour"><svg width="18" height="18" viewBox="0 0 24 24" stroke="currentColor" stroke-width="3" fill="none" stroke-linecap="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button><div><span class="k" id="sMode">Duel</span><h1 style="font-size:26px">Prépare ton dossier</h1></div></div>
+  <p id="sDesc" style="margin:0;color:var(--mute);font-size:15px"></p>
+  <div id="sTh" style="display:grid;gap:8px"><span class="k" id="sThK">Thèmes</span><div class="tchips" id="sThL"></div></div>
+  <div id="sCo" style="display:grid;gap:8px"><span class="k">Nombre de questions</span><div class="seg" id="sCoL"></div></div>
+  <div id="sCh" style="display:grid;gap:8px"><span class="k">Chrono par question</span><div class="seg" id="sChL"></div></div>
+  <div class="stake"><div><b id="sSt">Mise : 0 XP</b><span>Le gagnant prend la mise de l'autre.</span></div><button class="pm" id="sMinus" aria-label="Baisser la mise">−</button><button class="pm p" id="sPlus" aria-label="Monter la mise">+</button></div>
+  <button class="btn" id="sGo" style="margin-top:6px">Lancer le duel<span class="t" id="sSum"></span></button>
 </main>
 
 <style>
@@ -513,7 +557,7 @@ const BADGES=[
  ['duel','Premier duel'],['xp1000','1 000 XP'],['skins','3 couleurs']
 ];
 
-let st={xp:0,best:{},miss:[],srs:{},streak:0,last:'',freeze:0,daily:{},xpd:{d:'',xp:0},stars:{},boss:{},badges:{},skin:'jaune',skins:['jaune'],mw:{},wd:{d:'',n:0},sound:true,exam:'2027-01-13',name:'',goalDone:''};
+let st={xp:0,best:{},miss:[],srs:{},streak:0,last:'',freeze:0,daily:{},xpd:{d:'',xp:0},stars:{},boss:{},badges:{},skin:'jaune',skins:['jaune'],mw:{},wd:{d:'',n:0},rivals:{},duels:{},sound:true,exam:'2027-01-13',name:'',goalDone:''};
 try{const r=JSON.parse(localStorage.getItem('ga1'));if(r)st=Object.assign(st,r)}catch(e){}
 const save=()=>{try{localStorage.setItem('ga1',JSON.stringify(st))}catch(e){}};
 const $=id=>document.getElementById(id);
@@ -612,7 +656,7 @@ function render(){
 function show(s){
   const tabs=['tour','dossiers','lexique','badges'];
   if(tabs.includes(s)){tab=s;render()}
-  tabs.forEach(t=>$(t).hidden=t!==s);['play','end','duel'].forEach(x=>$(x).hidden=x!==s);
+  tabs.forEach(t=>$(t).hidden=t!==s);['play','end','duel','dset'].forEach(x=>$(x).hidden=x!==s);
   $('nav').hidden=!tabs.includes(s);
   document.querySelectorAll('#nav button').forEach(b=>b.classList.toggle('on',b.dataset.tab===s));
   $('app').style.paddingBottom=tabs.includes(s)?'84px':'0';
@@ -621,25 +665,28 @@ function show(s){
 const home=()=>show(tab);
 
 // --- partie ---
-let g,tmr;
+let g,tmr,gtmr;
 function start(mode,opt={}){
-  let list,hearts=3,timed=false;
+  let list,hearts=3,timed=false,qt=0;
   const r=opt.seed!=null?mb(opt.seed):Math.random;
   if(mode==='mix')list=mixed(7,3);
   else if(mode==='daily')list=mixed(3,2,mb(hash('daily'+day())));
-  else if(mode==='duel')list=mixed(7,3,r);
+  else if(mode==='duel'){list=duelList(opt.m,opt.seed,opt.p);hearts=opt.m==='S'?1:99;qt=CHRONOS[opt.p.hi]||0}
   else if(mode==='rev'){const ids=dueIds();list=shuf(Q.filter(q=>ids.includes(q.id))).slice(0,15);hearts=99}
   else if(mode==='exam'){hearts=5;list=shuf([...draw(bySec('g'),8),...draw(bySec('w'),6),...draw(bySec('v'),6)])}
   else if(mode.startsWith('sec:'))list=draw(bySec(mode.slice(4)),10);
-  else if(mode.startsWith('boss:')){list=draw(bySec(mode.slice(5)),15);timed=true}
+  else if(mode.startsWith('boss:')){list=draw(bySec(mode.slice(5)),15);qt=20}
   else list=draw(Q.filter(q=>q.th===mode),10);
-  g={mode,opt,list,i:0,hearts,max:hearts,timed,combo:0,maxc:0,good:0,xp:0,wrong:[],res:[],lv0:lvOf(st.xp)};
+  clearInterval(tmr);clearInterval(gtmr);
+  g={mode,opt,list,i:0,hearts,max:hearts,qt,combo:0,maxc:0,good:0,xp:0,wrong:[],res:[],lv0:lvOf(st.xp),t0:Date.now(),fast:mode==='duel'&&opt.m==='T',global:mode==='duel'&&opt.m==='T'?60:0};
   show('play');ask();
+  if(g.global){const end=Date.now()+g.global*1000,G=g;gtmr=setInterval(()=>{const left=(end-Date.now())/1000;$('tbar').style.width=Math.max(0,left/G.global*100)+'%';$('tbar').style.background=left<10?'var(--ko)':'var(--ink)';if(left<10&&Math.ceil(left)!==G.lt){G.lt=Math.ceil(left);SFX.tick()}if(left<=0){clearInterval(gtmr);if(g===G&&!G.over){G.over=true;finish()}}},100)}
 }
 const TITLE={mix:'Mélange',daily:'Dossier du jour',duel:'Duel',rev:'Révisions',exam:'Examen blanc'};
 function modeName(){const m=g.mode;return TITLE[m]||(m.startsWith('sec:')?SECS.find(s=>s.id===m.slice(4)).n:m.startsWith('boss:')?'Audit final':'')}
 function hud(){
-  $('segs').innerHTML=g.list.map((_,i)=>`<span class="${g.res[i]||(i===g.i?'cur':'')}"></span>`).join('');
+  const N=g.list.length,a=N>20?Math.max(0,g.i-15):0,b=N>20?a+20:N;
+  $('segs').innerHTML=g.list.slice(a,b).map((_,k)=>{const i=a+k;return `<span class="${g.res[i]||(i===g.i?'cur':'')}"></span>`}).join('');
   $('hearts').innerHTML=g.max>10?'':Array.from({length:g.max},(_,i)=>`<span class="${i<g.hearts?'':'off'}">&#9829;</span>`).join('');
 }
 const KN={c:'Choisis la bonne réponse.',o:'Touche les mots pour construire la phrase.',x:'Touche le mot qui est faux.',f:'Écris la réponse.'};
@@ -671,8 +718,8 @@ function ask(){
   if(q.k==='f'){const inp=$('inp'),f=$('ff');inp.focus();
     f.onsubmit=e=>{e.preventDefault();if(inp.value.trim()){lock();done(q.a.some(a=>norm(a)===norm(inp.value)))}};
     $('idk').onclick=()=>{lock();done(false)}}
-  clearInterval(tmr);$('timer').hidden=!g.timed;
-  if(g.timed){const T=20,t0=Date.now();$('tbar').style.width='100%';$('tbar').style.background='var(--ink)';tmr=setInterval(()=>{const left=T-(Date.now()-t0)/1000;$('tbar').style.width=Math.max(0,left/T*100)+'%';if(left<5){$('tbar').style.background='var(--ko)';if(Math.ceil(left)!==g.lt){g.lt=Math.ceil(left);SFX.tick()}}if(left<=0){clearInterval(tmr);lock();done(false,true)}},100)}
+  clearInterval(tmr);$('timer').hidden=!(g.qt||g.global);
+  if(g.qt){const T=g.qt,t0=Date.now();$('tbar').style.width='100%';$('tbar').style.background='var(--ink)';tmr=setInterval(()=>{const left=T-(Date.now()-t0)/1000;$('tbar').style.width=Math.max(0,left/T*100)+'%';if(left<5){$('tbar').style.background='var(--ko)';if(Math.ceil(left)!==g.lt){g.lt=Math.ceil(left);SFX.tick()}}if(left<=0){clearInterval(tmr);lock();done(false,true)}},100)}
 }
 const YES=['Exact !','Bien vu !','Validé !','Parfait !','Nickel !'];
 function addXP(n){st.xp+=n;if(st.xpd.d!==day())st.xpd={d:day(),xp:0};st.xpd.xp+=n;
@@ -694,6 +741,7 @@ function done(ok,timeout){
   if(st.xp>=1000)badge('xp1000');
   save();hud();
   const st2=document.createElement('div');st2.className='stamp'+(ok?'':' ko');st2.textContent=ok?'VALIDÉ':timeout?'HORS DÉLAI':'À REVOIR';$('file').appendChild(st2);
+  if(g.fast){const G=g;setTimeout(()=>{if(g!==G||G.over)return;if(G.i>=G.list.length-1){G.over=true;finish();return}G.i++;ask()},ok?450:1100);return}
   const last=g.hearts<=0||g.i>=g.list.length-1,lv=lvOf(st.xp),nx=lv<RANKS.length-1?RANKS[lv+1]+' dans '+(100-st.xp%100)+' XP':'Associé';
   $('fb').innerHTML=`<div class="post${ok?'':' ko'}"><span class="cv">${ok?YES[Math.floor(Math.random()*YES.length)]:'À retenir'}</span>${ok?'':'<p>Réponse : <b class="ans"></b></p>'}<p class="ex"></p></div>
     <div class="meta"><span>${ok?'+'+pts+' XP':'0 XP'}${g.combo>=2?' · série de '+g.combo:''}</span><span>${nx}</span></div>
@@ -717,7 +765,8 @@ function openBag(el){
 
 // --- fin ---
 function finish(){
-  clearInterval(tmr);
+  clearInterval(tmr);clearInterval(gtmr);
+  if(g.mode==='duel'){finishDuel();return}
   const m=g.mode,n=g.list.length,won=g.hearts>0,perfect=g.good===n;
   let notes=[],title='Dossier clos',sub=modeName(),starsHTML='';
   badge('first');
@@ -760,11 +809,156 @@ function finish(){
 }
 
 // --- duel ---
-function duel(){$('dName').value=st.name;$('dErr').hidden=true;show('duel')}
-const getName=()=>{const n=$('dName').value.replace(/[^A-Za-zÀ-ÿ]/g,'').slice(0,12);if(!n){$('dName').focus();toast('Écris ton prénom d\'abord');return''}st.name=n;save();return n};
-$('dNew').onclick=()=>{if(getName())start('duel',{seed:Math.floor(Math.random()*36**5)})};
-$('dGo').onclick=()=>{if(!getName())return;const m=$('dCode').value.trim().match(/^([A-Za-zÀ-ÿ]{1,12})-([0-9A-Za-z]{1,6})-(\d{1,2})$/);if(!m){$('dErr').hidden=false;return}start('duel',{seed:parseInt(m[2],36),rival:{n:m[1],s:+m[3]}})};
+const DM={
+ C:{n:'Classique',d:'10 questions, la même série pour les deux.',set:['co','ch'],ic:'<rect x="4" y="3" width="16" height="18" rx="2"/><path d="M8 8h8M8 12h8M8 16h5"/>'},
+ T:{n:'Contre la montre',d:'60 secondes, le plus de bonnes réponses gagne.',set:[],ic:'<circle cx="12" cy="13" r="8"/><path d="M12 9v4l3 2M9 2h6"/>'},
+ S:{n:'Mort subite',d:'Une seule erreur et c\'est fini. Tiens le plus longtemps.',set:[],ic:'<path d="M12 21S3 15 3 8.5A4.5 4.5 0 0 1 12 6a4.5 4.5 0 0 1 9 2.5C21 15 12 21 12 21z"/>'},
+ P:{n:'Spécialiste',d:'Tu choisis le thème : connecteurs, audit, passif…',set:['th','co','ch'],ic:'<circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1.5"/>'},
+ X:{n:'Traducteur',d:'Le mot en français, tu l\'écris en anglais.',set:['co','ch'],ic:'<path d="M4 5h8M8 3v2M5 9c1 3 4 5 7 6M11 5c-1 4-3 7-6 9"/><path d="M13 21l4-10 4 10M14.5 17h5"/>'}
+};
+const COUNTS=[5,10,20],CHRONOS=[0,20,10],STAKES=[0,10,20,30,50];
+const b36=s=>[...String(s).toLowerCase()].reduce((a,c)=>a*36n+BigInt(parseInt(c,36)),0n);
+const encP=p=>(BigInt(p.mask)*16n+BigInt(p.ci*4+p.hi)).toString(36);
+const decP=s=>{const v=b36(s);return{mask:v/16n,ci:Number((v%16n)/4n),hi:Number(v%4n)}};
+const plainName=n=>n.normalize('NFD').replace(/[̀-ͯ]/g,'').replace(/[^A-Za-z]/g,'').slice(0,12);
+function duelList(m,seed,p){
+  const r=mb(seed),n=COUNTS[p.ci]||10;
+  if(m==='T')return draw(Q.filter(q=>q.k==='c'),80,r);
+  if(m==='S')return mixed(35,15,r);
+  if(m==='X')return draw(Q.filter(q=>q.k==='f'&&secOf(q.th)==='v'),n,r);
+  if(m==='P'){const pool=Q.filter(q=>(p.mask>>BigInt(TH.findIndex(t=>t.id===q.th)))&1n);return draw(pool.length?pool:Q,n,r)}
+  const a=Math.round(n*.7);return mixed(a,n-a,r);
+}
+const dkey=(m,seed)=>m+seed.toString(36);
+function mkCode(rec){return [st.name,rec.m,rec.seed.toString(36),rec.pc,rec.stake,rec.me.s,rec.me.t,rec.me.n,rec.me.mask].join('-').toUpperCase()}
+function parseCode(c){
+  c=c.trim().replace(/^.*#duel-/,'');
+  const m=c.match(/^([A-Z]{1,12})-([CTSPX])-([0-9A-Z]{1,8})-([0-9A-Z]{1,14})-(\d{1,2})-(\d{1,3})-(\d{1,4})-(\d{1,3})-([0-9A-Z]{1,40})$/i);
+  if(!m)return null;
+  return{name:m[1].toUpperCase(),m:m[2].toUpperCase(),seed:parseInt(m[3],36),pc:m[4].toLowerCase(),p:decP(m[4]),stake:+m[5],s:+m[6],t:+m[7],n:+m[8],mask:m[9].toLowerCase()};
+}
+const bits=(mask,n)=>{const v=b36(mask);return Array.from({length:n},(_,i)=>((v>>BigInt(i))&1n)===1n)};
+function settle(rec){
+  if(rec.settled||!rec.rival||!rec.me)return;
+  const a=rec.me.s,b=rec.rival.s,res=a>b?1:a<b?-1:rec.me.t<rec.rival.t?1:rec.me.t>rec.rival.t?-1:0;
+  rec.res=res;rec.settled=true;
+  const R=st.rivals[rec.rival.name]||(st.rivals[rec.rival.name]={w:0,l:0,d:0});
+  if(res>0)R.w++;else if(res<0)R.l++;else R.d++;R.m=rec.m;R.pc=rec.pc;R.day=day();
+  if(rec.stake){if(res>0){addXP(rec.stake);toast('Mise gagnée','+'+rec.stake+' XP')}else if(res<0){st.xp=Math.max(0,st.xp-rec.stake);toast('Mise perdue','-'+rec.stake+' XP')}}
+  if(res>0)SFX.win();
+  save();
+}
+let ds;
+function duel(){
+  st.rivals=st.rivals||{};st.duels=st.duels||{};
+  $('dName').value=st.name;$('dErr').hidden=true;
+  const tot=Object.values(st.rivals).reduce((a,r)=>[a[0]+r.w,a[1]+r.l],[0,0]);$('dRec').textContent=tot[0]+' – '+tot[1];
+  $('modes').innerHTML=Object.entries(DM).map(([k,d])=>`<button class="mode" data-m="${k}"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true">${d.ic}</svg><b>${d.n}</b><span>${d.d}</span></button>`).join('')+
+    `<button class="mode live" disabled><span class="tg">Bientôt</span><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="var(--ac)" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M5 12a7 7 0 0 1 14 0M8.5 12a3.5 3.5 0 0 1 7 0"/><path d="M12 14v7"/></svg><b>En direct</b><span>Jouer en même temps. Demande un serveur.</span></button>`;
+  const rv=Object.entries(st.rivals).sort((a,b)=>(b[1].day||'').localeCompare(a[1].day||''));
+  $('rivals').innerHTML=rv.length?rv.map(([n,r],i)=>`<div class="riv"><span class="av">${n[0]}</span><div class="nm2"><b></b><span>${r.w} – ${r.l}${r.d?' – '+r.d+' nul'+(r.d>1?'s':''):''} · dernier : ${DM[r.m]?DM[r.m].n:''}</span></div><button class="rb" data-r="${i}">Revanche</button></div>`).join(''):'<p class="k" style="margin:0;font-weight:700">Pas encore de rival. Lance un duel et envoie ton code.</p>';
+  $('rivals').querySelectorAll('.riv b').forEach((b,i)=>b.textContent=rv[i][0].charAt(0)+rv[i][0].slice(1).toLowerCase());
+  $('rivals').querySelectorAll('[data-r]').forEach(b=>b.onclick=()=>{const r=rv[+b.dataset.r][1];if(!needName())return;openSet(r.m||'C',r.pc?decP(r.pc):null)});
+  show('duel');
+}
+function needName(){const n=plainName($('dName').value);if(!n){$('dName').focus();toast('Écris ton prénom d\'abord','Il apparaît dans ton code de duel');return false}st.name=n.toUpperCase();$('dName').value=st.name;save();return true}
+function openSet(m,p){
+  const d=DM[m];ds={m,ci:p?p.ci:1,hi:p?p.hi:0,si:Math.min(ds?ds.si:0,STAKES.length-1),th:new Set(p&&m==='P'?TH.filter((t,i)=>(p.mask>>BigInt(i))&1n).map(t=>t.id):[])};
+  $('sMode').textContent='Duel · '+d.n;$('sDesc').textContent=d.d;
+  $('sTh').hidden=!d.set.includes('th');$('sCo').hidden=!d.set.includes('co');$('sCh').hidden=!d.set.includes('ch');
+  renderSet();show('dset');
+}
+function weakThemes(){const c={};dueIds().concat(Object.keys(st.srs)).forEach(id=>{const q=Q.find(q=>q.id===id);if(q)c[q.th]=(c[q.th]||0)+1});return Object.entries(c).sort((a,b)=>b[1]-a[1]).slice(0,3).map(x=>x[0])}
+function renderSet(){
+  const d=DM[ds.m];
+  $('sThK').textContent='Thèmes ('+ds.th.size+' choisi'+(ds.th.size>1?'s':'')+')';
+  $('sThL').innerHTML=`<button class="tc weak" data-w="1">Mes points faibles</button>`+TH.map(t=>`<button class="tc${ds.th.has(t.id)?' on':''}" data-t="${t.id}">${t.n}</button>`).join('');
+  $('sCoL').innerHTML=COUNTS.map((c,i)=>`<button class="${i===ds.ci?'on':''}" data-c="${i}">${c}</button>`).join('');
+  $('sChL').innerHTML=CHRONOS.map((c,i)=>`<button class="${i===ds.hi?'on':''}" data-h="${i}">${c?c+' s':'Sans'}</button>`).join('');
+  $('sSt').textContent='Mise : '+STAKES[ds.si]+' XP';
+  const parts=[];if(d.set.includes('co'))parts.push(COUNTS[ds.ci]+' questions');if(d.set.includes('ch')&&CHRONOS[ds.hi])parts.push(CHRONOS[ds.hi]+' s');if(ds.m==='T')parts.push('60 s');if(ds.m==='S')parts.push('1 vie');
+  $('sSum').textContent=parts.join(' · ')||d.n;
+}
+$('sThL').onclick=e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.w){const w=weakThemes();if(!w.length){toast('Pas encore de points faibles','Rate quelques questions d\'abord');return}w.forEach(t=>ds.th.add(t))}else{const t=b.dataset.t;ds.th.has(t)?ds.th.delete(t):ds.th.add(t)}renderSet()};
+$('sCoL').onclick=e=>{const b=e.target.closest('[data-c]');if(b){ds.ci=+b.dataset.c;renderSet()}};
+$('sChL').onclick=e=>{const b=e.target.closest('[data-h]');if(b){ds.hi=+b.dataset.h;renderSet()}};
+$('sMinus').onclick=()=>{ds.si=Math.max(0,ds.si-1);renderSet()};
+$('sPlus').onclick=()=>{ds.si=Math.min(STAKES.length-1,ds.si+1);renderSet()};
+$('sBack').onclick=duel;
+$('sGo').onclick=()=>{
+  if(ds.m==='P'&&!ds.th.size){toast('Choisis au moins un thème');return}
+  let mask=0n;if(ds.m==='P')TH.forEach((t,i)=>{if(ds.th.has(t.id))mask|=1n<<BigInt(i)});
+  const p={mask,ci:DM[ds.m].set.includes('co')?ds.ci:1,hi:DM[ds.m].set.includes('ch')?ds.hi:0};
+  start('duel',{m:ds.m,seed:Math.floor(Math.random()*36**6),p,pc:encP(p),stake:STAKES[ds.si]});
+};
+$('modes').onclick=e=>{const b=e.target.closest('[data-m]');if(b&&!b.disabled&&needName())openSet(b.dataset.m)};
+function accept(code){
+  $('dErr').hidden=true;
+  const c=parseCode(code);if(!c){$('dErr').hidden=false;return}
+  if(!needName())return;
+  if(c.name===st.name){toast('C\'est ton propre code','Envoie-le à quelqu\'un d\'autre');return}
+  const rec=st.duels[dkey(c.m,c.seed)];
+  if(rec&&rec.me){if(!rec.rival){rec.rival={name:c.name,s:c.s,t:c.t,n:c.n,mask:c.mask};settle(rec)}duelResult(rec,false);return}
+  start('duel',{m:c.m,seed:c.seed,p:c.p,pc:c.pc,stake:c.stake,rival:{name:c.name,s:c.s,t:c.t,n:c.n,mask:c.mask}});
+}
+$('dGo').onclick=()=>accept($('dCode').value);
 $('dBack').onclick=()=>show('tour');
+function finishDuel(){
+  const o=g.opt,n=g.res.filter(Boolean).length;
+  let mask=0n;g.res.forEach((r,i)=>{if(r==='ok')mask|=1n<<BigInt(i)});
+  const t=o.m==='T'?60:Math.round((Date.now()-g.t0)/1000);
+  const rec={m:o.m,seed:o.seed,pc:o.pc,stake:o.stake,me:{s:g.good,t,n,mask:mask.toString(36)},rival:o.rival||null,day:day()};
+  st.duels[dkey(o.m,o.seed)]=rec;
+  const ks=Object.keys(st.duels);if(ks.length>40)ks.slice(0,ks.length-40).forEach(k=>delete st.duels[k]);
+  badge('first');badge('duel');
+  if(g.good===g.list.length&&g.list.length>=5){g.xp+=20;addXP(20);badge('perfect')}
+  settle(rec);save();
+  duelResult(rec,true);
+}
+const qText=q=>(q.q||q.fr||q.s.replace(/ ([.,])/g,'$1')).replace('___','…');
+function duelResult(rec,played){
+  const d=DM[rec.m],rv=rec.rival,res=rec.res;
+  const title=!rv?'Duel envoyé':res>0?'Duel gagné':res<0?'Duel perdu':'Égalité';
+  const rn=rv?rv.name.charAt(0)+rv.name.slice(1).toLowerCase():'';
+  const sub=!rv?'Envoie ton code. Le résultat s\'affiche quand l\'autre a joué et te renvoie le sien.':rec.stake?(res>0?'Tu remportes la mise de '+rn+' : +'+rec.stake+' XP.':res<0?rn+' remporte ta mise : -'+rec.stake+' XP.':'Égalité parfaite, personne ne perd sa mise.'):(res===0?'Même score et même temps.':rec.me.s===rv.s?'Même score, départagés au temps.':'');
+  const tm=s=>s>=60?Math.floor(s/60)+' min '+pad(s%60):s+' s';
+  let rows='',both=[],same=0;
+  if(rv){
+    const L=duelList(rec.m,rec.seed,decP(rec.pc)),N=Math.max(rec.me.n,rv.n),A=bits(rec.me.mask,rec.me.n),B=bits(rv.mask,rv.n);
+    for(let i=0;i<N&&i<L.length;i++){const a=i<rec.me.n?A[i]:null,b=i<rv.n?B[i]:null;if(a&&b){same++;continue}
+      if(a===false&&b===false)both.push(L[i]);
+      const mk=v=>v===null?'<span class="z">–</span>':v?'<span class="y">✓</span>':'<span class="n">✗</span>';
+      rows+=`<div class="cr${a===false&&b===false?' bw':a===false?' one':''}"><span class="k">${pad(i+1)}</span><span class="t" data-q="${i}"></span>${mk(a)}${mk(b)}</div>`}
+    both.forEach(q=>{if(!st.srs[q.id])st.srs[q.id]={b:0,due:day(1)}});save();
+  }
+  const code=mkCode(rec),link=location.href.split('#')[0]+'#duel-'+code;
+  $('end').innerHTML=`<div class="eh"><span>Compte rendu · Duel ${d.n}</span><h1>${title}</h1><span class="sub"></span></div>
+    <div class="ecard" style="display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);align-items:center;gap:10px">
+      <div style="display:grid"><span class="k">Toi</span><span class="big" style="color:var(--ac)">${rec.me.s}</span><span class="k" style="font-weight:700">${rec.m==='S'?'d\'affilée':'en '+tm(rec.me.t)}</span></div>
+      <span class="k">contre</span>
+      <div style="display:grid;justify-items:end"><span class="k rn">${rv?'':'?'}</span><span class="big">${rv?rv.s:'?'}</span><span class="k" style="font-weight:700">${rv?(rec.m==='S'?'d\'affilée':'en '+tm(rv.t)):'en attente'}</span></div>
+    </div>
+    <div class="eb">
+    ${played?`<div class="g3"><div><b>+${g.xp}</b><span>XP gagnés</span></div><div><b>${g.maxc}</b><span>meilleure série</span></div><div><b>${rec.me.n}</b><span>questions jouées</span></div></div>`:''}
+    ${rv?`<div class="ch"><span>Correction comparée</span><span>Toi · ${rn.replace(/[<>&"]/g,'')}</span></div>${rows?`<div class="cmp">${rows}</div>`:''}<span class="k" style="font-weight:700">${same} question${same>1?'s':''} réussie${same>1?'s':''} par vous deux${rows?'':', aucune erreur de part et d\'autre'}</span>`:''}
+    ${both.length?'<div style="display:grid;gap:10px">'+both.slice(0,3).map(()=>'<div class="rv"><b></b><span></span></div>').join('')+'</div>':''}
+    <span class="k">Ton code de duel</span><div class="code" id="dc"></div>
+    <div class="g2"><button class="btn c" id="cp">Copier le message</button><button class="sbtn" id="cl">Copier le lien</button></div>
+    ${rv?'<button class="btn c" id="rvg">Revanche</button>':''}
+    <button class="sbtn" id="dret">Retour au duel</button></div>`;
+  const E=$('end');E.querySelector('.sub').textContent=sub;const rnEl=E.querySelector('.rn');if(rv)rnEl.textContent=rn;
+  if(rv){const L=duelList(rec.m,rec.seed,decP(rec.pc));E.querySelectorAll('[data-q]').forEach(el=>el.textContent=qText(L[+el.dataset.q]))}
+  E.querySelectorAll('.rv').forEach((el,i)=>{const q=both[i];el.querySelector('b').textContent='Raté par vous deux : '+rightOf(q);el.querySelector('span').textContent=' '+q.e});
+  $('dc').textContent=code;
+  const cp=t=>navigator.clipboard.writeText(t).then(()=>toast('Copié','Colle-le dans ta conversation')).catch(()=>toast('Copie impossible','Sélectionne le code à la main'));
+  $('cp').onclick=()=>cp((rv?'Résultat de notre duel Grammar Arena ('+d.n+'). Colle mon code dans Duel : ':'Je te défie sur Grammar Arena (anglais des affaires), mode '+d.n+(rec.stake?', mise '+rec.stake+' XP':'')+'. Colle ce code dans Duel : ')+code);
+  $('cl').onclick=()=>cp(link);
+  if(rv)$('rvg').onclick=()=>openSet(rec.m,decP(rec.pc));
+  $('dret').onclick=duel;
+  if(played&&rv&&res>0)confetti();
+  show('end');
+}
+if(location.hash.startsWith('#duel-')){setTimeout(()=>{duel();$('dCode').value=location.hash.slice(6);toast('Défi reçu','Écris ton prénom puis touche Relever')},300)}
 
 // --- événements ---
 const onPick=e=>{const b=e.target.closest('[data-t]');if(b&&!b.disabled)start(b.dataset.t)};
@@ -776,7 +970,7 @@ $('goRev').onclick=()=>start('rev');
 $('goMix').onclick=()=>start('mix');
 $('goExam').onclick=()=>start('exam');
 $('goDuel').onclick=duel;
-$('quit').onclick=()=>{clearInterval(tmr);home()};
+$('quit').onclick=()=>{clearInterval(tmr);clearInterval(gtmr);if(g)g.over=true;g&&g.mode==='duel'?duel():home()};
 $('snd').onclick=()=>{st.sound=!st.sound;save();render();if(st.sound)SFX.ok()};
 $('exD').onchange=e=>{if(e.target.value){st.exam=e.target.value;save();render()}};
 show('tour');
