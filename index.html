@@ -111,7 +111,7 @@ button:focus-visible,input:focus-visible,a:focus-visible{outline:3px solid var(-
 .dos.boss .n{background:var(--ko);color:#fff}.dos.boss .ex{color:#9aa4af}.dos.boss .st b{color:var(--ac)}
 </style>
 <section id="dossiers" hidden>
-  <div class="ph"><h1>Dossiers</h1><p>Chaque thème est un dossier. 6/10 donne 1 étoile et ouvre le suivant, 8/10 en donne 2, 10/10 en donne 3. Quand tout a une étoile, l'audit final s'ouvre : 15 questions, 20 secondes chacune.</p></div>
+  <div class="ph"><h1>Dossiers</h1><p>Chaque thème est un dossier. 60 % de bonnes réponses donne 1 étoile et ouvre le suivant, 80 % en donne 2, un sans-faute en donne 3. Quand tout a une étoile, l'audit final s'ouvre : 15 questions, 20 secondes chacune.</p></div>
   <div id="dosG"></div>
 </section>
 <section id="lexique" hidden>
@@ -800,7 +800,7 @@ function finish(){
   let notes=[],title='Dossier clos',sub=modeName(),starsHTML='';
   badge('first');
   if(perfect&&n>=5){g.xp+=20;addXP(20);badge('perfect');notes.push('Sans faute : +20 XP de prime.')}
-  if(TH.some(t=>t.id===m)&&n===10){st.best[m]=Math.max(st.best[m]||0,g.good);const s=starsOf(g.good),old=st.stars[m]||0;if(s>old){st.stars[m]=s;notes.push(s+' étoile'+(s>1?'s':'')+' sur ce dossier.'+(old===0?' Le dossier suivant est ouvert.':''))}starsHTML=`<span class="st">${'<b>★</b>'.repeat(Math.max(s,old))}${'★'.repeat(3-Math.max(s,old))}</span>`}
+  if(TH.some(t=>t.id===m)&&n>=5){const sc=Math.floor(10*g.good/n+1e-9);st.best[m]=Math.max(st.best[m]||0,sc);const s=starsOf(sc),old=st.stars[m]||0;if(s>old){st.stars[m]=s;notes.push(s+' étoile'+(s>1?'s':'')+' sur ce dossier.'+(old===0?' Le dossier suivant est ouvert.':''))}starsHTML=`<span class="st">${'<b>★</b>'.repeat(Math.max(s,old))}${'★'.repeat(3-Math.max(s,old))}</span>`}
   if(m==='daily'&&st.daily.d!==day()){st.daily={d:day(),s:g.good};if(st.last!==day()){st.streak=st.last===day(-1)?st.streak+1:1;st.last=day()}
     notes.push('Présence : '+st.streak+' jour'+(st.streak>1?'s':'')+' d\'affilée.');if(st.streak>=3)badge('streak3');if(st.streak>=7)badge('streak7');if(st.streak>=14)badge('streak14')}
   if(m==='rev'&&!dueIds().length)badge('rev');
